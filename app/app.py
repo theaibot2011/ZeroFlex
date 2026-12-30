@@ -146,6 +146,25 @@ class Api:
             self._connected = False
             self._set_sync(active=False, done=True, error=str(e))
 
+    # -- watch selection -----------------------------------------------------
+    def scan_watches(self):
+        """Scan for nearby BLE devices so the user can pick their watch."""
+        if not BLE_OK:
+            return {"ok": False, "message": "Bluetooth support isn't available on this PC."}
+        try:
+            devices = asyncio.run(bleak_sync.scan_watches())
+            return {"ok": True, "devices": devices}
+        except Exception as e:
+            return {"ok": False, "message": str(e)}
+
+    def set_watch(self, mac, model=""):
+        """Save the chosen watch address (and optional label)."""
+        mac = (mac or "").strip()
+        self._settings = engine.save_settings({"watch_mac": mac, "watch_model": model or ""})
+        self._connected = False
+        self._battery = -1
+        return {"ok": True, "settings": self._settings}
+
     # -- controls ------------------------------------------------------------
     def connect(self):
         if self._demo:

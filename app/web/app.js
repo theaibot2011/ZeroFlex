@@ -107,8 +107,12 @@ const mock = {
     const active = vals.filter(v=>v>=110).length;
     return {
       mode:'demo', settings:this._settings,
+      supported_models:[
+        {name:'Zero Lifestyle — Zero Flex', model:'MOY-LDB3', note:'Fully tested.'},
+        {name:'Da Fit watches (generic)', model:'Moyoung V2', note:'Same protocol.'},
+      ],
       device:{ name:this._settings.device_name, status:'demo', battery:72,
-               mac:'FD:79:35:06:A5:0F', last_sync:new Date(Date.now()-8*60000).toISOString() },
+               mac:(this._settings.watch_mac||''), last_sync:new Date(Date.now()-8*60000).toISOString() },
       dashboard:{
         today_steps:today.steps, today_calories:today.calories, today_distance:today.distance,
         step_goal:goal,
@@ -136,6 +140,13 @@ const mock = {
     return { active:!done, pct:s[0], label:s[1], done, error:'' };
   },
   save_settings(p){ Object.assign(this._settings, p); return this._settings; },
+  set_watch(mac, model){ this._settings.watch_mac = mac||''; this._settings.watch_model = model||'';
+    return {ok:true, settings:this._settings}; },
+  scan_watches(){ return {ok:true, devices:[
+    {address:'AA:BB:CC:11:22:33', name:'Zero Flex', rssi:-52, likely:true},
+    {address:'DE:AD:BE:EF:00:01', name:'Mi Band 7', rssi:-71, likely:true},
+    {address:'10:20:30:40:50:60', name:'Buds Pro', rssi:-80, likely:false},
+  ]}; },
   set_demo(){ return this.snapshot(); },
   connect(){ return {ok:true, status:'demo'}; },
   buzz(){ return this.action('buzz'); },
@@ -622,6 +633,7 @@ function applySnapshot(s){
   // settings reflect
   $('#goalField').value = goal;
   $('#nameField').value = (s.settings && s.settings.device_name) || 'Zero Flex';
+  renderWatchSettings(s);
   $('#demoSwitch').checked = s.mode === 'demo';
   $('#demoSwitch2').checked = s.mode === 'demo';
   $('#syncHint').textContent = s.mode==='demo'
@@ -956,6 +968,67 @@ function syncBuilderControls(){
   updateBuilderVis();
 }
 
+/* ---------- Settings: your watch ---------- */
+function renderWatchSettings(s){
+  if (!$('#macField')) return;
+  const mac = (s.settings && s.settings.watch_mac) || '';
+  const name = (s.settings && s.settings.watch_model) || '';
+  $('#macField').value = mac;
+  $('#watchMacState').textContent = mac
+    ? (name ? `${name} · ${mac}` : mac)
+    : 'No watch selected — tap Scan';
+  // Supported models list
+  const ml = $('#modelsList');
+  if (ml && !ml.dataset.filled){
+    const models = s.supported_models || [];
+    ml.innerHTML = models.map(m=>`<div class="model-row">
+      <b>${m.name}</b><span class="mr-model">${m.model||''}</span>
+      <p>${m.note||''}</p></div>`).join('');
+    ml.dataset.filled = '1';
+  }
+}
+
+async function saveWatchMac(mac){
+  mac = (mac||'').trim().toUpperCase();
+  await call('set_watch', mac, '');
+  applySnapshot(await call('snapshot'));
+  toast(mac ? 'Watch address saved' : 'Watch address cleared');
+}
+
+async function scanForWatches(){
+  const btn = $('#scanBtn'), list = $('#scanList');
+  btn.disabled = true; btn.textContent = 'Scanning…';
+  island('Scanning for watches…','busy');
+  const r = await call('scan_watches');
+  btn.disabled = false; btn.textContent = 'Scan';
+  island(STATE && STATE.mode==='demo' ? 'Demo mode' : 'Ready','idle');
+  if (!r || !r.ok){ toast((r && r.message) || 'Scan failed'); return; }
+  const devs = r.devices || [];
+  if (!devs.length){ list.hidden = false; list.innerHTML =
+    '<p class="sub" style="padding:8px">No devices found. Wake the watch, keep it close, and scan again.</p>';
+    return; }
+  const cur = ($('#macField').value||'').trim().toUpperCase();
+  list.hidden = false;
+  list.innerHTML = devs.map(d=>{
+    const chosen = d.address.toUpperCase() === cur ? ' chosen' : '';
+    const badge = d.likely ? '<span class="si-badge">likely watch</span>' : '';
+    const rssi = d.rssi > -900 ? `${d.rssi} dBm` : '';
+    return `<div class="scan-item${chosen}" data-mac="${d.address}" data-name="${(d.name||'').replace(/"/g,'')}">
+      <div><div class="si-name">${d.name||'(unnamed)'} ${badge}</div>
+      <div class="si-mac">${d.address}</div></div>
+      <span class="si-rssi">${rssi}</span></div>`;
+  }).join('');
+  $$('#scanList .scan-item').forEach(it=> it.onclick = async ()=>{
+    const mac = it.dataset.mac;
+    $('#macField').value = mac;
+    await call('set_watch', mac, it.dataset.name || '');
+    $$('#scanList .scan-item').forEach(x=> x.classList.remove('chosen'));
+    it.classList.add('chosen');
+    applySnapshot(await call('snapshot'));
+    toast('Watch selected ✓');
+  });
+}
+
 function markOn(sel, el){ $$(sel).forEach(x=> x.classList.toggle('on', x===el)); }
 function wireSeg(sel, cb){
   $$(sel+' .seg-btn').forEach(b=> b.onclick = ()=>{
@@ -1126,6 +1199,9 @@ function bind(){
   $('#goalMinus').onclick = ()=> saveGoal((+$('#goalField').value) - 500);
   $('#goalPlus').onclick  = ()=> saveGoal((+$('#goalField').value) + 500);
   $('#nameField').onchange = e => saveName(e.target.value);
+  $('#scanBtn').onclick = scanForWatches;
+  $('#macSaveBtn').onclick = ()=> saveWatchMac($('#macField').value);
+  $('#macField').onchange = e => saveWatchMac(e.target.value);
   $('#exportBtn').onclick = async ()=>{ const r = await call('export_csv');
     toast(r.ok ? 'Opened your data folder' : 'Could not open folder'); };
   $('#demoSwitch').onchange  = e => setDemo(e.target.checked);

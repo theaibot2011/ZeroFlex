@@ -42,6 +42,8 @@ DEFAULT_SETTINGS = {
     "demo_mode": True,
     "theme": "midnight",
     "device_name": "My Zero Flex",
+    "watch_mac": "",        # your watch's Bluetooth address (set in Settings → Your watch)
+    "watch_model": "",      # optional label, e.g. "Zero Flex"
     "wrist": "left",
     "watch_face": "rings",
     "watch_photo": "",      # data-URL of an uploaded photo face
@@ -68,6 +70,19 @@ DEFAULT_SETTINGS = {
     # Alarms (list of {time, on, label})
     "alarms": [{"time": "07:00", "on": True, "label": "Wake up"}],
 }
+
+# Watches this app is known to work with. All are Moyoung / "Da Fit" platform
+# devices that speak the same BLE protocol (service 0xFEEA, "MOYOUNG-V2").
+# Others on the same platform will very likely work too — this is just a guide.
+SUPPORTED_MODELS = [
+    {"name": "Zero Lifestyle — Zero Flex", "model": "MOY-LDB3",
+     "note": "Fully tested: steps, HR, sleep, workouts, custom faces."},
+    {"name": "Da Fit watches (generic)", "model": "Moyoung V2",
+     "note": "Same protocol — most features expected to work."},
+    {"name": "Other Moyoung-platform watches", "model": "MOY-*",
+     "note": "If 'MOYOUNG-V2' shows up on scan, it should work."},
+]
+
 
 # Heart-rate zones (wrist wearable, no age input -> fixed bands, bpm)
 HR_ZONES = [
@@ -450,9 +465,9 @@ def full_snapshot(demo: bool, connected: bool = False) -> dict:
         "name": s.get("device_name", "Zero Flex"),
         "status": status,              # demo | connected | offline
         "battery": battery,
-        "mac": "FD:79:35:06:A5:0F",
-        "model": "MOY-LDB3",
-        "firmware": "2.0.3",
+        "mac": s.get("watch_mac", ""),
+        "model": s.get("watch_model") or "Moyoung V2",
+        "firmware": "",
         "last_sync": dash["last_sync"],
     }
 
@@ -460,6 +475,7 @@ def full_snapshot(demo: bool, connected: bool = False) -> dict:
         "mode": "demo" if demo else "real",
         "settings": s,
         "device": device,
+        "supported_models": SUPPORTED_MODELS,
         "dashboard": dash,
         "hr": hr,
         "hr_week": demo_hr_week() if demo else real_hr_week(),

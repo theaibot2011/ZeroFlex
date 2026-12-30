@@ -10,7 +10,17 @@ import struct
 
 from bleak import BleakClient, BleakScanner
 
-MAC       = "FD:79:35:06:A5:0F"
+import engine
+
+
+def _watch_mac() -> str:
+    """The watch address the user picked in Settings."""
+    try:
+        return (engine.load_settings().get("watch_mac") or "").strip()
+    except Exception:
+        return ""
+
+
 CU_SEND   = "0000fee2-0000-1000-8000-00805f9b34fb"
 CU_FILE   = "0000fee6-0000-1000-8000-00805f9b34fb"
 CU_NOTIFY = "0000fee3-0000-1000-8000-00805f9b34fb"
@@ -53,10 +63,16 @@ async def upload_bin(path, progress=lambda p, l: None, activate=True, slot="a", 
     def on_notify(_h, d):
         q.put_nowait(bytes(d))
 
+    mac = _watch_mac()
+    if not mac:
+        raise ConnectionError(
+            "No watch selected yet. Open Settings → Your watch, tap Scan, "
+            "and pick your watch from the list."
+        )
     progress(4, "Searching for watch…")
     dev = None
     for attempt in range(1, 4):
-        dev = await BleakScanner.find_device_by_address(MAC, timeout=20.0)
+        dev = await BleakScanner.find_device_by_address(mac, timeout=20.0)
         if dev:
             break
         await asyncio.sleep(3)

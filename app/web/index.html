@@ -383,6 +383,22 @@
     <section class="screen" id="screen-settings">
       <header class="screen-head"><h1>Settings</h1><p class="sub">Make it yours</p></header>
       <div class="settings-list">
+        <div class="card watch-card reveal">
+          <div class="watch-head">
+            <div><b>Your watch</b><p class="sub" id="watchMacState">No watch selected</p></div>
+            <button class="pill-btn" id="scanBtn">Scan</button>
+          </div>
+          <div class="mac-row">
+            <input type="text" id="macField" class="name-input" spellcheck="false"
+                   placeholder="AA:BB:CC:DD:EE:FF" maxlength="17">
+            <button class="pill-btn ghost" id="macSaveBtn">Save</button>
+          </div>
+          <div class="scan-list" id="scanList" hidden></div>
+          <details class="models">
+            <summary>Supported watches</summary>
+            <div class="models-list" id="modelsList"></div>
+          </details>
+        </div>
         <div class="card set-row reveal">
           <div><b>Watch name</b><p class="sub">Shown on the Home screen</p></div>
           <input type="text" id="nameField" class="name-input" maxlength="28" placeholder="Zero Flex">

@@ -32,7 +32,13 @@ def _time_payload() -> bytes:
     tz_hours = off_sec // 3600
     return struct.pack(">I", epoch & 0xFFFFFFFF) + bytes([tz_hours & 0xFF])
 
-WATCH_MAC   = "FD:79:35:06:A5:0F"
+def _saved_mac() -> str:
+    """The watch address the user picked in Settings (empty until they do)."""
+    try:
+        return (engine.load_settings().get("watch_mac") or "").strip()
+    except Exception:
+        return ""
+
 
 SVC_UUID    = "0000feea-0000-1000-8000-00805f9b34fb"
 WRITE_UUID  = "0000fee2-0000-1000-8000-00805f9b34fb"
@@ -69,8 +75,8 @@ def parse_pkt(data: bytes):
 
 
 class WatchSync:
-    def __init__(self, mac: str = WATCH_MAC):
-        self.mac = mac
+    def __init__(self, mac: str = None):
+        self.mac = (mac or _saved_mac()).strip()
         self.client = None
         self._rx = []
         self._notify_event = asyncio.Event()
@@ -84,6 +90,11 @@ class WatchSync:
             self._notify_event.set()
 
     async def connect(self, on_status=None):
+        if not self.mac:
+            raise ConnectionError(
+                "No watch selected yet. Open Settings → Your watch, tap Scan, "
+                "and pick your watch from the list."
+            )
         device = None
         for attempt in range(1, 4):
             if on_status:
@@ -559,6 +570,36 @@ async def sync_all(progress=lambda p, l: None, days: int = 7) -> dict:
                 f.write("\n".join(watch.debug))
         except OSError:
             pass
+
+
+async def scan_watches(timeout: float = 8.0) -> list:
+    """Scan for nearby Bluetooth LE devices so the user can pick their watch.
+
+    Returns a list of {address, name, rssi, likely} sorted strongest-signal
+    first. 'likely' flags devices whose advertised name looks like a watch
+    (Moyoung/Da Fit watches often advertise a model-ish name). Read-only — it
+    just listens for advertisements and connects to nothing.
+    """
+    found = {}
+    try:
+        devices = await BleakScanner.discover(timeout=timeout, return_adv=True)
+    except Exception as e:
+        raise ConnectionError(f"Bluetooth scan failed: {e}")
+    HINTS = ("moy", "watch", "band", "fit", "zero", "fire", "boltt", "smart")
+    for addr, (dev, adv) in devices.items():
+        name = (getattr(adv, "local_name", None) or getattr(dev, "name", None) or "").strip()
+        if not name:
+            continue                      # unnamed noise — skip
+        rssi = getattr(adv, "rssi", None)
+        low = name.lower()
+        found[addr] = {
+            "address": addr,
+            "name": name,
+            "rssi": rssi if rssi is not None else -999,
+            "likely": any(h in low for h in HINTS),
+        }
+    out = sorted(found.values(), key=lambda d: (not d["likely"], -d["rssi"]))
+    return out
 
 
 async def quick_connect() -> dict:

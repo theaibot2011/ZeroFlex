@@ -56,17 +56,17 @@ python app/app.py
 Requires Windows 10/11 with Bluetooth LE. The UI uses the Edge WebView2 runtime
 (bundled with current Windows).
 
-### ⚠️ Using it with YOUR watch
+### Using it with YOUR watch
 
-The target watch address is **hard-coded** to the author's device. Change it to
-your own watch's MAC in these files before running:
+No file editing needed — pick your watch inside the app:
 
-- `app/bleak_sync.py` → `WATCH_MAC`
-- `app/face_ble.py` → `MAC`
-- `app/engine.py` → the `"mac"` field
+1. Launch the app, go to **Settings → Your watch**.
+2. Tap **Scan**. Nearby Bluetooth devices appear (likely watches are flagged).
+3. Click yours to select it — the address is saved to your local settings.
+   (Or paste the MAC directly into the field and hit **Save**.)
 
-(Find your watch's MAC with a BLE scanner, or the included `slotfind.py` / scan
-helpers.)
+Settings also lists the **supported watch models**. Any Moyoung / Da Fit
+platform watch that advertises `MOYOUNG-V2` should work.
 
 ## Data & privacy
 
