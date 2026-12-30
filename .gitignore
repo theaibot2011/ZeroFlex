@@ -1,0 +1,32 @@
+# ── Personal data — NEVER commit ──────────────────────────────
+watch_daily.csv
+watch_hr.csv
+watch_workout.csv
+watch_sleep.csv
+watch_settings.json
+watch_debug.txt
+*.csv
+
+# ── Build artifacts ───────────────────────────────────────────
+build/
+dist/
+*.spec
+*.exe
+
+# ── Face upload scratch / temp binaries ───────────────────────
+*.bin
+app/faces/_*.png
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ── OS / editor ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

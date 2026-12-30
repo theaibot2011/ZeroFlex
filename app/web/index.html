@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zero Flex</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Moving mesh-gradient background -->
+<div class="bg" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+  <span class="blob b4"></span>
+  <div class="grain"></div>
+</div>
+
+<!-- Dynamic Island status pill -->
+<div id="island" class="island" role="status" aria-live="polite">
+  <span class="island-dot" id="islandDot"></span>
+  <span class="island-text" id="islandText">Ready</span>
+  <span class="island-spin" id="islandSpin" hidden></span>
+</div>
+
+<div class="app">
+
+  <!-- Navigation rail -->
+  <nav class="rail" aria-label="Main navigation">
+    <div class="rail-brand">
+      <div class="rail-logo">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="12" stroke="#FF2D55" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="58 100" transform="rotate(-90 16 16)"/>
+          <circle cx="16" cy="16" r="8" stroke="#30D158" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="34 100" transform="rotate(-90 16 16)"/>
+          <circle cx="16" cy="16" r="4" stroke="#5AC8FF" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="18 100" transform="rotate(-90 16 16)"/>
+        </svg>
+      </div>
+      <span class="rail-name">Zero&nbsp;Flex</span>
+    </div>
+    <button class="nav-btn is-active" data-screen="home" aria-label="Home">
+      <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-screen="heart" aria-label="Heart rate">
+      <svg viewBox="0 0 24 24"><path d="M12 20.3l-1.45-1.32C5.4 14.24 2 11.16 2 7.5 2 4.42 4.42 2 7.5 2c1.74 0 3.41.81 4.5 2.09C13.09 2.81 14.76 2 16.5 2 19.58 2 22 4.42 22 7.5c0 3.66-3.4 6.74-8.55 11.49L12 20.3z"/></svg>
+      <span>Heart</span>
+    </button>
+    <button class="nav-btn" data-screen="steps" aria-label="Steps">
+      <svg viewBox="0 0 24 24"><path d="M7 4c1.7 0 3 1.6 3 3.5S9.4 15 7.5 15 5 12.4 5 10.5 5.3 4 7 4zM17 9c1.7 0 2 2.6 2 4.5S18.7 20 17 20s-3-1.6-3-3.5S15.3 9 17 9z"/></svg>
+      <span>Steps</span>
+    </button>
+    <button class="nav-btn" data-screen="sleep" aria-label="Sleep">
+      <svg viewBox="0 0 24 24"><path d="M20 13A8 8 0 1 1 11 4a6 6 0 0 0 9 9z"/></svg>
+      <span>Sleep</span>
+    </button>
+    <button class="nav-btn" data-screen="workouts" aria-label="Workouts">
+      <svg viewBox="0 0 24 24"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>
+      <span>Workouts</span>
+    </button>
+    <button class="nav-btn" data-screen="controls" aria-label="My Watch">
+      <svg viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="12" rx="3.5"/><path d="M9.5 6l.4-1.8A1 1 0 0 1 10.9 3.4h2.2a1 1 0 0 1 1 .8l.4 1.8M9.5 18l.4 1.8a1 1 0 0 0 1 .8h2.2a1 1 0 0 0 1-.8l.4-1.8M12 10v2.4l1.6 1"/></svg>
+      <span>My Watch</span>
+    </button>
+    <button class="nav-btn" data-screen="faces" aria-label="Watch Faces">
+      <svg viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="4"/><circle cx="12" cy="12" r="5"/><path d="M12 9.5V12l1.8 1.1"/></svg>
+      <span>Faces</span>
+    </button>
+    <button class="nav-btn" data-screen="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.2l1.9 1.1a7.8 7.8 0 0 1 1.6.66l2.1-.5 1.95 3.38-1.55 1.46a7.9 7.9 0 0 1 0 1.86l1.55 1.46-1.95 3.38-2.1-.5a7.8 7.8 0 0 1-1.6.93L12 21.8l-1.9-1.1a7.8 7.8 0 0 1-1.6-.93l-2.1.5-1.95-3.38 1.55-1.46a7.9 7.9 0 0 1 0-1.86L4.45 11.1 6.4 7.72l2.1.5a7.8 7.8 0 0 1 1.6-.93L12 2.2z"/></svg>
+      <span>Settings</span>
+    </button>
+
+    <div class="rail-foot">
+      <label class="demo-toggle">
+        <input type="checkbox" id="demoSwitch">
+        <span class="switch"></span>
+        <span class="demo-label">Demo</span>
+      </label>
+    </div>
+  </nav>
+
+  <!-- Screens -->
+  <main class="content" id="content">
+
+    <!-- HOME -->
+    <section class="screen is-active" id="screen-home">
+      <header class="screen-head">
+        <div>
+          <h1 class="hello" id="helloText">Good day</h1>
+          <p class="sub" id="lastSyncText">—</p>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- Device / connection card -->
+        <div class="card device-card reveal" id="deviceCard">
+          <div class="dev-left">
+            <div class="dev-glyph">
+              <svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="14" rx="4"/><path d="M9 5l.6-2.2A1 1 0 0 1 10.6 2h2.8a1 1 0 0 1 1 .8L15 5M9 19l.6 2.2a1 1 0 0 0 1 .8h2.8a1 1 0 0 0 1-.8L15 19"/><circle cx="12" cy="12" r="2.4"/></svg>
+            </div>
+            <div class="dev-info">
+              <div class="dev-name" id="devName">Zero Flex</div>
+              <div class="dev-status"><span class="dev-dot" id="devDot"></span><span id="devStatus">—</span></div>
+            </div>
+          </div>
+          <div class="dev-right">
+            <div class="dev-metric">
+              <svg class="batt-ico" viewBox="0 0 24 24"><rect x="2" y="7" width="17" height="10" rx="3"/><path d="M21 10v4"/><rect class="batt-fill" id="battFill" x="4" y="9" width="10" height="6" rx="1.5"/></svg>
+              <span id="battText">—</span>
+            </div>
+            <button class="dev-connect" id="devConnect" hidden>Connect</button>
+          </div>
+        </div>
+
+        <!-- Watch hero -->
+        <div class="card watch-hero reveal">
+          <svg width="0" height="0" style="position:absolute">
+            <defs>
+              <linearGradient id="gStep" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5BE8F0"/><stop offset="1" stop-color="#0A84FF"/>
+              </linearGradient>
+              <linearGradient id="gHeart" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FF6CA8"/><stop offset="1" stop-color="#FF2D55"/>
+              </linearGradient>
+              <linearGradient id="gAct" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#B6F94B"/><stop offset="1" stop-color="#30D158"/>
+              </linearGradient>
+            </defs>
+          </svg>
+
+          <div class="watch" id="watch">
+            <span class="watch-crown"></span>
+            <span class="watch-side"></span>
+            <div class="watch-body">
+              <div class="watch-screen" id="watchScreen"></div>
+              <span class="watch-glare"></span>
+            </div>
+          </div>
+
+          <div class="watch-info">
+            <span class="wi-eyebrow">Today</span>
+            <span class="rc-num" id="ringStepsNum">0</span>
+            <span class="rc-cap">steps</span>
+            <div class="rings-legend">
+              <div class="lg"><i style="background:var(--cyan)"></i><b id="lgSteps">0</b><span>Steps</span></div>
+              <div class="lg"><i style="background:var(--pink)"></i><b id="lgHeart">0</b><span>Heart min</span></div>
+              <div class="lg"><i style="background:var(--green)"></i><b id="lgAct">0</b><span>kcal</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync -->
+        <div class="card sync-card reveal">
+          <div class="sync-top">
+            <h2>Sync</h2>
+            <p id="syncHint" class="sub">Pull everything saved on your watch.</p>
+          </div>
+          <button class="sync-btn" id="syncBtn">
+            <span class="sync-ring" id="syncRing"></span>
+            <span class="sync-label" id="syncBtnLabel">Sync now</span>
+          </button>
+          <div class="sync-bar"><span id="syncFill"></span></div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="card stat reveal"><span class="stat-k">Distance</span><span class="stat-v"><b id="statDist">0</b> <small>km</small></span></div>
+        <div class="card stat reveal"><span class="stat-k">Calories</span><span class="stat-v"><b id="statCal">0</b> <small>kcal</small></span></div>
+        <div class="card stat reveal"><span class="stat-k">Resting HR</span><span class="stat-v"><b id="statRest">0</b> <small>bpm</small></span></div>
+        <div class="card stat reveal"><span class="stat-k">Avg HR</span><span class="stat-v"><b id="statAvg">0</b> <small>bpm</small></span></div>
+      </div>
+    </section>
+
+    <!-- HEART -->
+    <section class="screen" id="screen-heart">
+      <header class="screen-head"><h1>Heart Rate</h1><p class="sub">Today</p></header>
+      <div class="card hr-card reveal">
+        <div class="hr-stats">
+          <div><span class="hr-k">Resting</span><span class="hr-v" id="hrRest">0<small>bpm</small></span></div>
+          <div><span class="hr-k">Average</span><span class="hr-v" id="hrAvg">0<small>bpm</small></span></div>
+          <div><span class="hr-k">Max</span><span class="hr-v" id="hrMax">0<small>bpm</small></span></div>
+          <div class="hr-range-k"><span class="hr-k">Range today</span><span class="hr-v small" id="hrRange">—</span></div>
+        </div>
+        <div class="hr-graph" id="hrGraph"></div>
+      </div>
+
+      <div class="grid hr-lower">
+        <div class="card hr-zones-card reveal">
+          <div class="bars-head"><h2>Time in zones</h2><span class="sub" id="hrZonesTotal"></span></div>
+          <div class="zones" id="hrZones"></div>
+        </div>
+        <div class="card hr-week-card reveal">
+          <div class="bars-head"><h2>Resting HR</h2><span class="sub">7-day</span></div>
+          <div class="bars hr-week-bars" id="hrWeekBars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEPS -->
+    <section class="screen" id="screen-steps">
+      <header class="screen-head"><h1>Steps</h1><p class="sub">This week</p></header>
+      <div class="grid steps-grid">
+        <div class="card goal-card reveal">
+          <div class="goal-ring-wrap">
+            <svg viewBox="0 0 160 160" class="goal-svg">
+              <circle class="ring-bg" cx="80" cy="80" r="66"/>
+              <circle class="ring-fg" id="goalRing" cx="80" cy="80" r="66" stroke="url(#gStep)" transform="rotate(-90 80 80)"/>
+            </svg>
+            <div class="goal-center"><b id="goalPct">0%</b><span>of goal</span></div>
+          </div>
+          <p class="goal-caption"><b id="goalSteps">0</b> / <span id="goalTarget">10,000</span></p>
+          <p class="goal-vs" id="goalVs"></p>
+        </div>
+        <div class="card bars-card reveal">
+          <div class="bars-head">
+            <h2>Daily steps</h2>
+            <span class="avg-chip">Avg <b id="barsAvg">0</b></span>
+          </div>
+          <div class="bars" id="stepBars"></div>
+        </div>
+      </div>
+
+      <div class="metric-strip">
+        <div class="card metric reveal">
+          <span class="m-k">Daily average</span>
+          <span class="m-v"><b id="msAvg">0</b></span>
+          <span class="m-s">steps / day</span>
+        </div>
+        <div class="card metric reveal">
+          <span class="m-k">Weekly total</span>
+          <span class="m-v"><b id="msTotal">0</b></span>
+          <span class="m-s">steps</span>
+        </div>
+        <div class="card metric reveal">
+          <span class="m-k">Distance</span>
+          <span class="m-v"><b id="msDist">0</b> <small>km</small></span>
+          <span class="m-s">this week</span>
+        </div>
+        <div class="card metric reveal">
+          <span class="m-k">Active calories</span>
+          <span class="m-v"><b id="msCals">0</b> <small>kcal</small></span>
+          <span class="m-s">this week</span>
+        </div>
+        <div class="card metric reveal">
+          <span class="m-k">Goal reached</span>
+          <span class="m-v"><b id="msActive">0</b> <small>/ 7</small></span>
+          <span class="m-s">days</span>
+        </div>
+        <div class="card metric reveal">
+          <span class="m-k">Best day</span>
+          <span class="m-v"><b id="msBest">0</b></span>
+          <span class="m-s" id="msBestDay">—</span>
+        </div>
+      </div>
+
+      <div class="card month-card reveal">
+        <div class="month-head">
+          <div><b>Monthly goal</b><p class="sub" id="monthName">This month</p></div>
+          <span class="month-count"><b id="monNow">0</b> / <span id="monGoal">300,000</span></span>
+        </div>
+        <div class="month-bar"><span id="monFill"></span></div>
+        <div class="month-foot"><span class="month-pct" id="monPct">0%</span><span class="sub" id="monLeft"></span></div>
+      </div>
+    </section>
+
+    <!-- SLEEP -->
+    <section class="screen" id="screen-sleep">
+      <header class="screen-head"><h1>Sleep</h1><p class="sub" id="sleepSub">Last night</p></header>
+      <div class="grid steps-grid">
+        <div class="card goal-card reveal">
+          <div class="sleep-total">
+            <b id="slpH">0<small>h</small> 0<small>m</small></b>
+            <span>slept</span>
+          </div>
+          <div class="sleep-stack" id="sleepStack"></div>
+          <div class="sleep-legend">
+            <span><i style="background:#5E5CE6"></i>Deep <b id="slpDeep">0h</b></span>
+            <span><i style="background:#64D2FF"></i>Light <b id="slpLight">0h</b></span>
+            <span><i style="background:#BF5AF2"></i>REM <b id="slpRem">0h</b></span>
+            <span><i style="background:#48484A"></i>Awake <b id="slpAwake">0m</b></span>
+          </div>
+        </div>
+        <div class="card bars-card reveal">
+          <div class="bars-head">
+            <h2>This week</h2>
+            <span class="avg-chip">Avg <b id="slpAvg">0h</b></span>
+          </div>
+          <div class="bars" id="sleepBars"></div>
+        </div>
+      </div>
+      <p class="sub sleep-note" id="sleepNote"></p>
+    </section>
+
+    <!-- WORKOUTS -->
+    <section class="screen" id="screen-workouts">
+      <header class="screen-head"><h1>Workouts</h1><p class="sub">Saved sessions</p></header>
+      <div class="workout-list" id="workoutList"></div>
+    </section>
+
+    <!-- MY WATCH -->
+    <section class="screen" id="screen-controls">
+      <header class="screen-head"><h1>My Watch</h1><p class="sub">Everything you can control over Bluetooth</p></header>
+      <div class="mw-hub">
+        <div class="card mw-device reveal" id="mwDevice"></div>
+        <div class="mw-actions" id="mwActions"></div>
+      </div>
+    </section>
+
+    <!-- WATCH FACES -->
+    <section class="screen" id="screen-faces">
+      <header class="screen-head"><h1>Watch Faces</h1><p class="sub">Design a face and send it straight to your watch over Bluetooth</p></header>
+      <div class="faces-wrap">
+        <div class="card faces-preview reveal">
+          <div class="fp-watch">
+            <span class="fp-crown"></span>
+            <div class="fp-screen"><img id="facePreviewImg" alt="watch face preview"></div>
+          </div>
+          <div class="fp-side">
+            <button class="sync-btn face-send" id="faceSendBtn">
+              <span class="sync-label" id="faceSendLabel">Send to Watch</span>
+            </button>
+            <div class="sync-bar"><span id="faceFill"></span></div>
+            <p class="sub face-warn">Keep the watch awake &amp; close while sending. Safe — only the custom face slot is written.</p>
+          </div>
+        </div>
+
+        <div class="builder">
+          <div class="bld-group">
+            <div class="bld-label">Quick faces</div>
+            <div class="preset-row" id="presetRow"></div>
+          </div>
+          <div class="bld-group">
+            <div class="bld-label">Background</div>
+            <div class="bg-grid" id="bgGrid"></div>
+            <button class="pill-btn bld-photo" id="facePhotoPick">＋ Use my photo</button>
+          </div>
+          <div class="bld-group">
+            <div class="bld-label">Clock layout</div>
+            <div class="seg" id="layoutSeg">
+              <button data-v="stack" class="seg-btn on">Stacked</button>
+              <button data-v="row" class="seg-btn">Row</button>
+              <button data-v="none" class="seg-btn">No clock</button>
+            </div>
+          </div>
+          <div class="bld-group">
+            <div class="bld-label">Digit style</div>
+            <div class="seg" id="styleSeg">
+              <button data-v="rounded" class="seg-btn on">Rounded</button>
+              <button data-v="thin" class="seg-btn">Thin</button>
+              <button data-v="glass" class="seg-btn">Glass</button>
+              <button data-v="apple" class="seg-btn">Apple</button>
+              <button data-v="duo" class="seg-btn">Duo</button>
+            </div>
+          </div>
+          <div class="bld-group" id="colorGroup">
+            <div class="bld-label" id="colorLabel">Colour</div>
+            <div class="color-row" id="colorRow"></div>
+          </div>
+          <div class="bld-group" id="colorGroup2" hidden>
+            <div class="bld-label">Minutes colour</div>
+            <div class="color-row" id="colorRow2"></div>
+          </div>
+          <div class="bld-group">
+            <div class="bld-label">Darken background</div>
+            <div class="seg" id="darkenSeg">
+              <button data-v="0" class="seg-btn on">None</button>
+              <button data-v="1" class="seg-btn">Medium</button>
+              <button data-v="2" class="seg-btn">Strong</button>
+            </div>
+          </div>
+          <div class="bld-group">
+            <div class="bld-label">Save to slot <span class="sub" style="font-weight:400">— hold two custom faces</span></div>
+            <div class="seg" id="slotSeg">
+              <button data-v="a" class="seg-btn on">Face 1</button>
+              <button data-v="b" class="seg-btn">Face 2</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="screen-settings">
+      <header class="screen-head"><h1>Settings</h1><p class="sub">Make it yours</p></header>
+      <div class="settings-list">
+        <div class="card set-row reveal">
+          <div><b>Watch name</b><p class="sub">Shown on the Home screen</p></div>
+          <input type="text" id="nameField" class="name-input" maxlength="28" placeholder="Zero Flex">
+        </div>
+        <div class="card set-row reveal">
+          <div><b>Daily step goal</b><p class="sub">Used for your rings</p></div>
+          <div class="goal-input">
+            <button class="step-adj" id="goalMinus">−</button>
+            <input type="number" id="goalField" min="1000" max="50000" step="500" value="10000">
+            <button class="step-adj" id="goalPlus">+</button>
+          </div>
+        </div>
+        <div class="card set-row reveal">
+          <div><b>Monthly goal</b><p class="sub">Total steps target for the month</p></div>
+          <div class="goal-input">
+            <button class="step-adj" id="monMinus">−</button>
+            <input type="number" id="monField" min="30000" max="1500000" step="10000" value="300000">
+            <button class="step-adj" id="monPlus">+</button>
+          </div>
+        </div>
+
+        <div class="card set-row reveal">
+          <div><b>Theme</b><p class="sub">Backdrop and accent colour</p></div>
+          <div class="theme-swatches" id="themeSwatches">
+            <button class="swatch" data-theme="midnight" style="--sw:#0A84FF" title="Midnight"></button>
+            <button class="swatch" data-theme="violet"   style="--sw:#BF5AF2" title="Violet"></button>
+            <button class="swatch" data-theme="ocean"    style="--sw:#2BC7B4" title="Ocean"></button>
+            <button class="swatch" data-theme="graphite" style="--sw:#64D2FF" title="Graphite"></button>
+          </div>
+        </div>
+
+        <div class="card set-row reveal">
+          <div><b>Export data</b><p class="sub">Open the folder with your CSV files</p></div>
+          <button class="pill-btn" id="exportBtn">Open folder</button>
+        </div>
+        <div class="card set-row reveal">
+          <div><b>Demo mode</b><p class="sub">Show sample data without the watch</p></div>
+          <label class="demo-toggle big">
+            <input type="checkbox" id="demoSwitch2">
+            <span class="switch"></span>
+          </label>
+        </div>
+        <div class="card set-row reveal">
+          <div><b>Reduce motion</b><p class="sub">Follows your Windows setting automatically</p></div>
+          <span class="sub" id="motionState">Auto</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
