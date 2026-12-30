@@ -18,16 +18,15 @@ import random
 from datetime import date, datetime, timedelta
 
 # ── Where data lives ────────────────────────────────────────────────────────
-# The CSVs and settings sit next to the watch_sync.py engine (project root),
-# i.e. one level up from this app/ folder.
+# Your synced data (CSVs + settings) always lives in a stable per-user folder,
+# ~/ZeroFlex, independent of where the source code sits. This keeps data in one
+# place whether you run from source or a packaged build, and stops it from
+# landing next to other projects' code. Override with the ZEROFLEX_DATA env var.
 import sys
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-if getattr(sys, "frozen", False):
-    # Packaged .exe: keep data in a stable, writable user folder.
-    DATA_DIR = os.path.join(os.path.expanduser("~"), "ZeroFlex")
-else:
-    DATA_DIR = os.path.abspath(os.path.join(APP_DIR, os.pardir))
+DATA_DIR = os.environ.get("ZEROFLEX_DATA") or os.path.join(
+    os.path.expanduser("~"), "ZeroFlex")
 os.makedirs(DATA_DIR, exist_ok=True)
 
 DAILY_CSV    = os.path.join(DATA_DIR, "watch_daily.csv")
